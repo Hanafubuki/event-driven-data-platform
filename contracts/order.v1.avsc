@@ -1,0 +1,34 @@
+{
+  "type": "record",
+  "name": "OrderEvent",
+  "namespace": "platform.pos.v1",
+  "doc": "A POS order as ingested from Lightspeed. Money is in minor units (cents).",
+  "fields": [
+    {"name": "event_id", "type": "string", "doc": "Deterministic idempotency key: uuid5(source, id, updated_at)."},
+    {"name": "event_type", "type": {"type": "enum", "name": "OrderEventType", "symbols": ["CREATED", "UPDATED"]}},
+    {"name": "source", "type": "string", "default": "lightspeed"},
+    {"name": "ingested_at", "type": {"type": "long", "logicalType": "timestamp-millis"}},
+    {"name": "order_id", "type": "long"},
+    {"name": "site_id", "type": "long"},
+    {"name": "customer_id", "type": ["null", "long"], "default": null},
+    {"name": "status", "type": "string"},
+    {"name": "currency", "type": "string"},
+    {"name": "created_at", "type": {"type": "long", "logicalType": "timestamp-millis"}},
+    {"name": "updated_at", "type": {"type": "long", "logicalType": "timestamp-millis"}},
+    {"name": "total_cents", "type": "long"},
+    {"name": "lines", "type": {"type": "array", "items": {
+      "type": "record", "name": "OrderLine", "fields": [
+        {"name": "line_id", "type": "int"},
+        {"name": "product_id", "type": "long"},
+        {"name": "name", "type": "string"},
+        {"name": "quantity", "type": "int"},
+        {"name": "unit_price_cents", "type": "long"},
+        {"name": "total_cents", "type": "long"}
+      ]}}},
+    {"name": "payments", "type": {"type": "array", "items": {
+      "type": "record", "name": "OrderPayment", "fields": [
+        {"name": "method", "type": "string"},
+        {"name": "amount_cents", "type": "long"}
+      ]}}}
+  ]
+}

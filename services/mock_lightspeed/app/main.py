@@ -14,6 +14,7 @@ from . import generator as gen
 SEED = int(os.getenv("MOCK_SEED", "42"))
 TOKEN = os.getenv("MOCK_API_TOKEN", "mock-token")
 WEBHOOK_TARGET_URL = os.getenv("WEBHOOK_TARGET_URL", "")
+WEBHOOK_TOKEN = os.getenv("WEBHOOK_TOKEN", "dev-webhook-token")
 N_ORDERS, N_BOOKINGS = 500, 120
 
 app = FastAPI(title="Mock Lightspeed API", version="0.1.0")
@@ -71,7 +72,8 @@ def emit(kind: str = "order", count: int = 1):
     if WEBHOOK_TARGET_URL:
         for ev in events:
             try:
-                httpx.post(WEBHOOK_TARGET_URL, json=ev, timeout=5).raise_for_status()
+                httpx.post(WEBHOOK_TARGET_URL, json=ev, timeout=5,
+                           headers={"X-Webhook-Token": WEBHOOK_TOKEN}).raise_for_status()
                 delivered += 1
             except httpx.HTTPError:
                 pass
