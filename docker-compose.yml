@@ -46,8 +46,22 @@ services:
     ports: ["8100:8100"]
     environment:
       MOCK_SEED: "42"
-      # Optional: set to the ingestion service webhook URL (step 2) to push events.
-      WEBHOOK_TARGET_URL: ${WEBHOOK_TARGET_URL:-}
+      WEBHOOK_TARGET_URL: http://ingestion:8200/webhooks/lightspeed
+      WEBHOOK_TOKEN: dev-webhook-token
+
+  ingestion:
+    build:
+      context: .
+      dockerfile: services/ingestion/Dockerfile
+    depends_on:
+      kafka: {condition: service_healthy}
+      schema-registry: {condition: service_started}
+    ports: ["8200:8200"]
+    environment:
+      KAFKA_BOOTSTRAP: kafka:29092
+      SCHEMA_REGISTRY_URL: http://schema-registry:8081
+      LIGHTSPEED_URL: http://mock-lightspeed:8100
+      WEBHOOK_TOKEN: dev-webhook-token
 
 volumes:
   pgdata:
